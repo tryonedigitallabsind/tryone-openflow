@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Database\SQLiteConnection;
 use App\Engine\NodeRegistry;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Connection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -12,6 +14,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        Connection::resolverFor('sqlite', fn ($pdo, $database, $prefix, $config) => new SQLiteConnection($pdo, $database, $prefix, $config));
+
         $this->app->singleton(NodeRegistry::class, function () {
             $registry = new NodeRegistry;
             foreach (config('openflow.providers') as $provider) {
