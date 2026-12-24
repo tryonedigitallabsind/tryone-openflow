@@ -5,6 +5,14 @@ const errors = [];
 
 test.describe.configure({ mode: 'serial' });
 
+// When a step fails, print where the browser was and what it showed, so CI logs explain the failure.
+test.afterEach(async ({}, info) => {
+  if (info.status === info.expectedStatus || !page) return;
+  console.log('FAILED AT', page.url());
+  console.log((await page.locator('body').innerText()).slice(0, 2000));
+  console.log('PAGE ERRORS', JSON.stringify(errors));
+});
+
 let page;
 test.beforeAll(async ({ browser }) => {
   page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
