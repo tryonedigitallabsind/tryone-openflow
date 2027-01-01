@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
+import { latestOnly } from './latest';
 
 export function useLoad(loader, deps = []) {
   const [state, set] = useState({ data: null, error: '', loading: true });
+  const [order] = useState(latestOnly);
   const reload = useCallback(() => {
-    return loader().then((data) => set({ data, error: '', loading: false }), (e) => set((s) => ({ ...s, error: e.message, loading: false })));
+    const isNewest = order.next();
+    return loader().then(
+      (data) => { if (isNewest()) set({ data, error: '', loading: false }); },
+      (e) => { if (isNewest()) set((s) => ({ ...s, error: e.message, loading: false })); },
+    );
   }, deps); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { reload(); }, [reload]);
+  useEffect(() => { reload(); return () => order.reset(); }, [reload, order]);
   return { ...state, reload };
 }
 
